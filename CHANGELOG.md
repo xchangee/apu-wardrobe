@@ -1,5 +1,15 @@
 # 版本记录
 
+## [v1.1.0](https://github.com/xchangee/apu-wardrobe/releases/tag/v1.1.0) · 2026-12-17
+
+新增[小阿噗游乐场](https://xchangee.github.io/apu-wardrobe/games/)。原衣橱网址、搭配链接和本地存储键保持不变。
+
+- [节拍秀](games/beat-show/README.md)包含 7 首曲目、3 档难度、18 套造型、四轨判定、换装拍、跟拍校准和可重建的音乐与舞台预览。
+- [云朵邮局](games/cloud-post/README.md)包含四季 12 条主线邮路、每日特快、云端接力、装扮能力、集邮册、旅行明信片和 JSON 存档迁移。
+- 三款游戏共用骨骼、服装版型、印花和面料。邮局沿用 105 件常规单品和 568 件城市装扮的解锁进度。两个衍生游戏使用保留骨骼和动作的轻量模型。
+- 离线包新增 `index.html` 和两个游戏文件，可从菜单选择，也能逐个打开。
+- 新增合集入口、断网、资源摘要、触控演出、邮路与档案迁移测试。附中英文项目说明和三份玩法指南。
+
 ## [v1.0.0](https://github.com/xchangee/apu-wardrobe/releases/tag/v1.0.0) · 2026-12-17
 
 首个可独立构建的开源网页版。

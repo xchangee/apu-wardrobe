@@ -9,7 +9,7 @@ export async function exercise(run) {
   const offline = process.argv.includes('--offline');
   const custom = process.env.GAME_URL;
   const host = offline || custom ? null : await serve(0, '/apu-wardrobe/');
-  const url = offline ? pathToFileURL('offline/apu-wardrobe.html').href : custom || host.url;
+  const url = offline ? pathToFileURL(path.join(process.env.OFFLINE_DIR || 'offline', 'apu-wardrobe.html')).href : custom || host.url;
   const engine = process.env.BROWSER || 'chrome';
   const output = path.join('test-results', [engine, offline ? 'offline' : custom ? 'remote' : 'http'].join('-'));
   fs.mkdirSync(output, {recursive: true});
@@ -22,8 +22,11 @@ export async function exercise(run) {
       await chromium.launch({channel: engine === 'chrome' && !executablePath ? 'chrome' : undefined, executablePath});
     const context = await browser.newContext({
       viewport: {width: 1440, height: 900}, deviceScaleFactor: 1, acceptDownloads: true,
-      serviceWorkers: 'block', offline, reducedMotion: 'reduce'
+      serviceWorkers: 'block', offline: offline && engine !== 'webkit', reducedMotion: 'reduce'
     });
+    // WebKit's offline emulation also rejects file:// navigations. Allow
+    // local files but abort every HTTP(S) request and fail if one is seen.
+    if (offline) await context.route(/^https?:/, route => route.abort('internetdisconnected'));
     context.on('request', request => {
       if (!/^https?:/.test(request.url())) return;
       network.push(request.url());

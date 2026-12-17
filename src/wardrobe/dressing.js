@@ -257,7 +257,7 @@ function separateFibres(geometry,cuts){
   geometry.setIndex(new T.BufferAttribute(sorted,1));
   return group=>geometry.setDrawRange(0,ends[group]);
 }
-export function mountWardrobe(model){
+export function mountWardrobe(model,{cachePerSlot=4}={}){
   const rig=wardrobeRig(model);
   const originalFeet=[],fleece=[];
   const bootFibres=[];
@@ -275,7 +275,7 @@ export function mountWardrobe(model){
   function keepRecent(key,recent){
     recent.delete(key);
     recent.add(key);
-    if(recent.size<=4)return;
+    if(recent.size<=cachePerSlot)return;
     const oldest=[...recent].find(k=>![...mounted.values()].includes(k)&&k!==key);
     const old=cache.get(oldest);
     old.drapeDepth?.dispose();

@@ -4,12 +4,15 @@ import path from 'node:path';
 import {createHash, randomUUID} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {gzipSync} from 'node:zlib';
-import {rolldown} from 'rolldown';
+import {bundle} from './compile.mjs';
 import sharp from 'sharp';
 import {packGeometry} from '../src/model-codec.mjs';
 import {withIntro} from '../src/intro.mjs';
 import {withExpressions} from '../src/expressions-pack.mjs';
 import {packStudio} from '../src/studio-pack.mjs';
+import {buildConcert} from '../games/beat-show/build.mjs';
+import {buildPost} from '../games/cloud-post/build.mjs';
+import {buildPortal} from '../games/portal/build.mjs';
 import {packWardrobe} from '../src/wardrobe/pack.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -59,28 +62,11 @@ function loadModel() {
   return glb;
 }
 
-async function bundle(file) {
-  const build = await rolldown({
-    input: path.join(root, 'src', file),
-    onLog(level, log, forward) {
-      if (log.code === 'UNRESOLVED_IMPORT') throw Error(log.message);
-      forward(level, log);
-    }
-  });
-  try {
-    const {output} = await build.generate({format: 'iife', minify: true, codeSplitting: false});
-    if (output.length !== 1 || !output[0].code) throw Error('Unexpected bundle for ' + file);
-    return output[0].code.replace(/<\/script/gi, '<\\/script');
-  } finally {
-    await build.close();
-  }
-}
-
 function credits() {
   const licenses = ['LICENSE', ...fs.readdirSync(path.join(root, 'licenses')).sort().map(f => 'licenses/' + f)];
   return [
     'Apu Wardrobe — https://github.com/xchangee/apu-wardrobe',
-    'MIT covers the project code and documentation. See ASSETS.md for artwork.',
+    'MIT covers project code and written documentation. See ASSETS.md for artwork and music.',
     'Mediabunny source: https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.7.tgz',
     ...licenses.map(file => file + '\n' + text(file))
   ].join('\n\n');
@@ -154,10 +140,16 @@ async function build() {
   const html = page.replace('<!-- payload -->', () => payload.join('\n'));
   const name = offline ? 'apu-wardrobe.html' : 'index.html';
   write(name, html);
+  const context = {offline, read, text, emit, write, glb, library: wardrobe.library, bundle, notices};
+  await buildConcert(context);
+  await buildPost(context);
+  await buildPortal(context);
   // Publish only a complete build. Refuse to overwrite a non-build directory.
   if (offline) {
     fs.mkdirSync(target, {recursive: true});
-    fs.renameSync(path.join(staging, name), path.join(target, name));
+    for (const file of fs.readdirSync(staging)) {
+      fs.renameSync(path.join(staging, file), path.join(target, file));
+    }
   } else {
     if (fs.existsSync(target)) {
       const entries = fs.readdirSync(target);

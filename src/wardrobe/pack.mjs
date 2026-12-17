@@ -76,5 +76,6 @@ export async function packWardrobe(emit) {
 
   const [swatches,contact,city,cityCloths]=await Promise.all([packScans(sharp),packContact(),cityAssets(emit),packTextiles(sharp)]);
   const css=["wardrobe","cities","cloth-view"].map(key=>fs.readFileSync(new URL("./"+key+".css",import.meta.url),"utf8")).join("\n");
-  return {css,assets:'<template id="closet-art">'+icons.join("")+looks+photos.join("") +swatches+contact+cityCloths+city+'</template>'};
+  const library={swatches,contact,cityCloths,city,photos};
+  return {css,library,assets:'<template id="closet-art">'+icons.join("")+looks+photos.join("") +swatches+contact+cityCloths+city.html+'</template>'};
 }

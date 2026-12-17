@@ -29,7 +29,24 @@ export function readCities() {
 
 // Web builds load a print and its shadow variants together on first use.
 // Offline builds put exactly the same data in the document instead.
+export function cityPrint(row) {
+  const {id} = row;
+  const data = {image: read('prints/' + id + '.jpg').toString('base64'), shadows: {}};
+  for (const layered of variants(row)) {
+    const key = shadowKey(id, layered);
+    data.shadows[key] = read('shadows/' + key + '.gz').toString('base64');
+  }
+  return data;
+}
+
+export function inlinePrint(id, data) {
+  const print = '<script type="application/octet-stream" data-print="' + id + '">' + data.image + '</script>';
+  return print + Object.entries(data.shadows).map(([key, value]) =>
+    '<script type="application/octet-stream" data-contact="' + key + '">' + value + '</script>').join('');
+}
+
 export function cityAssets(emit) {
+  const photos = new Map();
   const rows = readCities();
   const blocks = [];
   for (const row of rows) {
@@ -38,21 +55,15 @@ export function cityAssets(emit) {
     const src = emit ? emit('thumbs/' + id, 'webp', preview).url :
       'data:image/webp;base64,' + preview.toString('base64');
     blocks.push('<img data-photo="' + id + '" draggable="false" loading="lazy" alt="" src="' + src + '">');
-    const data = {image: read('prints/' + id + '.jpg').toString('base64'), shadows: {}};
-    for (const layered of variants(row)) {
-      const key = shadowKey(id, layered);
-      data.shadows[key] = read('shadows/' + key + '.gz').toString('base64');
-    }
+    photos.set(id, src);
+    const data = cityPrint(row);
     if (emit) {
       row.file = emit('cities/' + id, 'json', Buffer.from(JSON.stringify(data)));
     } else {
-      blocks.push('<script type="application/octet-stream" data-print="' + id + '">' + data.image + '</script>');
-      for (const [key, value] of Object.entries(data.shadows)) {
-        blocks.push('<script type="application/octet-stream" data-contact="' + key + '">' + value + '</script>');
-      }
+      blocks.push(inlinePrint(id, data));
     }
   }
   const packed = gzipSync(JSON.stringify(rows)).toString('base64');
   blocks.unshift('<script id="city-patterns" type="application/octet-stream">' + packed + '</script>');
-  return blocks.join('');
+  return {html: blocks.join(''), rows, photos};
 }

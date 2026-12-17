@@ -1,9 +1,9 @@
 {
   "name": "apu-wardrobe",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "小阿噗 3D 换装游戏 · A browser-based 3D dress-up game and photo studio",
+  "description": "小阿噗游乐场 · 3D 衣橱、节拍秀和云朵邮局。Three games, one shared 3D wardrobe.",
   "repository": "github:xchangee/apu-wardrobe",
   "license": "MIT",
   "engines": {
@@ -15,10 +15,15 @@
     "build:offline": "node scripts/build.mjs --offline",
     "preview": "node scripts/serve.mjs",
     "bake": "node scripts/bake.mjs",
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test test/*.test.mjs && npm run test:games",
     "test:browser": "node test/browser.mjs",
     "test:catalog": "node test/catalog.mjs",
-    "thumbnail": "node scripts/thumbnail.mjs"
+    "thumbnail": "node scripts/thumbnail.mjs",
+    "test:games": "node games/beat-show/test/rules.mjs && node games/cloud-post/test/journey.mjs && node games/cloud-post/test/saves.mjs",
+    "test:play": "node scripts/check-games.mjs",
+    "portraits": "node scripts/check-games.mjs beat-show/portraits",
+    "test:collection": "node test/collection.mjs",
+    "test:assets": "node test/assets.mjs"
   },
   "dependencies": {
     "mediabunny": "1.66.7",
@@ -26,6 +31,7 @@
   },
   "devDependencies": {
     "@phosphor-icons/react": "2.1.10",
+    "axe-core": "4.14.0",
     "gltf-validator": "2.0.0-dev.3.10",
     "playwright-core": "1.65.1",
     "react": "19.3.1",

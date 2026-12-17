@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>小阿噗 · 云朵邮局</title>
+<meta name="theme-color" content="#76d3f1">
+<meta name="description" content="在四季浮岛上找回飞信，把它们送到红邮筒，再拍一张旅行明信片。">
+<link rel="icon" href="%%icon%%">
+<!-- styles -->
+</head>
+<body>
+<canvas id="world" aria-label="小阿噗的 3D 云岛"></canvas>
+<main id="ui"></main><dialog id="sheet"></dialog>
+<div id="note" role="status"></div>
+<section id="loading" role="status">
+  <div class="up-clouds" aria-hidden="true"></div>
+  <svg class="open-letter" viewBox="0 0 430 282" aria-hidden="true">
+    <defs>
+      <linearGradient id="linen" gradientTransform="rotate(90)">
+        <stop stop-color="#fffcdf"/><stop offset="1" stop-color="#f8ce83"/>
+      </linearGradient>
+      <linearGradient id="wax" x1="0" y1="0" x2="0.2" y2="1">
+        <stop stop-color="#fc8755"/><stop offset="1" stop-color="#e04429"/>
+      </linearGradient>
+      <g id="feather">
+        <path d="M 139,135 C 88,134 49,107 20,90 Q 7,87 12,108 Q 13,128 48,145 Q 24,147 36,164 Q 42,177 77,181 Q 55,191 74,203 Q 98,217 142,201 Z" fill="#e6ac65"/>
+        <path d="M 139,129 C 88,128 49,101 20,84 Q 7,81 12,102 Q 13,122 55,143 Q 24,141 36,158 Q 42,171 87,178 Q 55,185 74,197 Q 98,211 142,195 Z" fill="#fffeef"/>
+      </g>
+      <clipPath id="seal-edge"><rect x="155" y="57" width="120" height="92" rx="10"/></clipPath>
+      <path id="light" d="M0 -21Q4 -4 16 0Q4 4 0 21Q-4 4 -16 0Q-4 -4 0 -21Z" fill="#ffca36" stroke="#fffbdc" stroke-width="3"/>
+    </defs>
+    <g class="flap"><use href="#feather"/></g>
+    <g transform="translate(430,0) scale(-1,1)"><g class="flap"><use href="#feather"/></g></g>
+    <path d="M108 128L203 37Q215 27 227 37L322 128V237H108Z" fill="#c88641"/>
+    <g class="peek">
+      <rect x="139" y="43" width="152" height="135" fill="#fffaf0" rx="16"/>
+      <rect x="146" y="50" width="138" height="100" fill="none" stroke="#fc7554" stroke-width="3" stroke-dasharray="6 7" rx="10"/>
+      <image href="%%face%%" x="155" y="57" width="120" height="92" preserveAspectRatio="xMidYMid slice" clip-path="url(#seal-edge)"/>
+    </g>
+    <rect x="103" y="117" width="224" height="137" fill="#df9545" rx="17"/>
+    <rect x="103" y="111" width="224" height="137" fill="url(#linen)" rx="17"/>
+    <path d="M108 119L203 185Q215 192 227 185L322 119L319 117L215 171L111 117Z" fill="#d1954c"/>
+    <path d="M106 118Q109 109 122 109H308Q323 109 324 118L226 179Q215 185 204 179Z" fill="#fff0c1"/>
+    <path d="M111 237L187 182M319 237L243 182M117 120H313" fill="none" stroke="#d69c4d" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 8"/>
+    <circle cx="215" cy="184" r="28" fill="#b54523"/><circle cx="215" cy="179" r="28" fill="url(#wax)"/>
+    <path d="M215 164L220 174L231 175L223 183L225 194L215 189L205 194L207 183L199 175L210 174Z" fill="#ffed93"/>
+    <use href="#light" x="91" y="61"/><use href="#light" x="333" y="35"/><use href="#light" x="358" y="238"/>
+  </svg>
+  <strong>云朵邮局</strong><i><b></b></i><span>阿噗正在整理邮包…</span>
+</section>
+<template id="closet-art"></template>
+<template id="icons"><!-- icons --></template>
+<!-- payload -->
+</body></html>

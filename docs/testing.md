@@ -8,10 +8,12 @@
 npm ci
 npm test
 npm run build
+npm run test:assets
+npm run test:collection
 npm run test:browser
 ```
 
-预览可以用 `npm run preview`。预览服务只监听 `127.0.0.1`，默认端口是 4173。端口占用时会选择空闲端口，打开终端实际打印的地址。可通过环境变量 `PORT` 指定端口。
+预览可以用 `npm run preview`。预览服务只监听 `127.0.0.1`，默认端口是 4173。端口占用时会选择空闲端口，用终端打印的 Playground 地址进入合集，Apu Wardrobe 地址进入衣橱。可通过环境变量 `PORT` 指定端口。
 
 测试脚本会自动启动独立的本地预览，挂在 `/apu-wardrobe/` 子目录下。浏览器截图、样例导出和失败画面在 `test-results/`。避免把这些文件和自己保存的作品一起提交。
 
@@ -21,7 +23,7 @@ npm run test:browser
 | `npm run test:browser` | 试穿和卸下、搜索、收藏与搭配恢复、动作与表情组合、摄影棚构图、PNG 尺寸和重复保存、署名、窄屏操作、单件对照与静态 GLB |
 | `npm run test:browser -- --media` | 另导出带骨骼的 GLB、转台视频和动作视频。使用 Khronos glTF Validator 检查两种 GLB，视频需要本机浏览器具备可用的编码器 |
 | `npm run test:catalog` | 按分类逐件解码缩略图、穿上、等待渲染、再取下。核对 677 个不同的单品及选择状态。需要几分钟 |
-| `npm run build:offline` 后运行 `npm run test:browser -- --offline` | 断开浏览器测试上下文的网络，通过本地文件打开 HTML，验证核心流程且没有 HTTP 请求 |
+| `npm run build:offline` 后运行 `npm run test:browser -- --offline` | 拦截全部 HTTP 请求，通过本地文件打开 HTML，验证核心流程且没有 HTTP 请求 |
 
 脚本可以组合使用。例如 `npm run test:browser -- --offline --media`。用 `BROWSER_PATH` 指向本机兼容的 Chrome 或 Chromium 可执行文件。需要额外测试 WebKit 时可执行以下命令，第一次会下载 Playwright 匹配的浏览器。
 
@@ -31,6 +33,36 @@ BROWSER=webkit npm run test:browser
 ```
 
 本文中的环境变量写法适用于 macOS 和 Linux 的 shell。在 PowerShell 中可以先执行 `$env:BROWSER = "webkit"`，完成后用 `Remove-Item Env:BROWSER` 清除变量。
+
+## 验证合集和两款衍生游戏
+
+请先构建相应版本。`test:collection` 从菜单逐个点击进入游戏，会检查 320、390、844 和 1440 像素宽的菜单、键盘切换说明、音乐试听、切换造型、跨游戏试穿成都款和第一次投递。`test:assets` 核对构建出的脚本、图像、音乐、分块与清单，并用 glTF Validator 检查两份轻量模型。
+
+```sh
+npm run build:offline
+npm run test:collection -- --offline
+BROWSER=webkit npm run test:collection
+BROWSER=webkit npm run test:collection -- --offline
+```
+
+离线测试会禁止所有 HTTP 和 HTTPS 请求，并检查请求总数为零。Chrome 还会在浏览器上下文关闭网络。WebKit 的断网开关也可能拦截本地文件，因此用请求拦截保留 `file://` 访问。要测试从 Release 解压的包，可把 `OFFLINE_DIR` 指向包含四个 HTML 的目录。
+
+下面的场景使用隔离浏览器。`beat-show/live` 按正常播放速度运行约八分钟，参数 `1` 指「律动」。第一次执行 `cloud-post/transfer`、`badges` 或 `postcards` 时，需按上面的说明安装 WebKit。已有兼容版本时，用 `CLOUDPOST_WEBKIT` 或 `BEAT_WEBKIT` 指向对应引擎。
+
+| 用 `npm run test:play --` 加上以下参数 | 验证范围 |
+| --- | --- |
+| `beat-show/lesson chrome` | 四步教学、单击、长按、双键和换装 |
+| `beat-show/live chrome 1` | 用实际音频时钟完成六场演出和返场，检查造型解锁、连击与结算 |
+| `beat-show/controls` | 试听、跟拍校准、造型间、轻量模式、暂停和重试 |
+| `beat-show/touch` | 在手机尺寸下模拟多点触控，完整演奏第一首并穿上新造型 |
+| `beat-show/layout` | 检查 20 种尺寸下的按钮、遮挡、裁切及部分自动化可访问性规则 |
+| `cloud-post/ui` | 桌面、窄屏、竖屏与横屏下的试穿、地图和中途存档 |
+| `cloud-post/flights` | 沿实际邮路投递、收集邮票并参与接力 |
+| `cloud-post/badges` 或 `cloud-post/rollover` | 徽章、独立档案、日期和每周路线切换 |
+| `cloud-post/postcards` | 明信片构图、文字、导出和相册 |
+| `cloud-post/transfer` | 从 Chrome 备份到 WebKit，校验昵称、造型、明信片和继续投递 |
+
+`npm test` 也包含无需浏览器的 `npm run test:games`。其中会检查 21 张谱面、12 条主线、365 条每日样例、计分、存档和恢复。
 
 ## 手工看这几处
 
@@ -53,13 +85,16 @@ SITE_URL=https://xchangee.github.io/apu-wardrobe/ npm run build
 4. 打开公开地址，检查首次进入、城市试穿和文件导出。也可以让同一个测试脚本访问部署后的目录。
 
 ```sh
+GAME_URL=https://xchangee.github.io/apu-wardrobe/ npm run test:collection
 GAME_URL=https://xchangee.github.io/apu-wardrobe/ npm run test:browser
 ```
 
 ## 校验离线下载
 
+维护者可在构建和断网检查通过后运行 `python3 scripts/package-offline.py`。它只打包四个 HTML、双语说明和许可文件，在 `offline/` 生成 ZIP 和 `SHA256SUMS`。
+
 在同一个目录下载 [Releases](https://github.com/xchangee/apu-wardrobe/releases/latest) 中的 `apu-wardrobe-offline.zip` 和 `SHA256SUMS`。macOS 可执行 `shasum -a 256 -c SHA256SUMS`。Windows 可执行 `Get-FileHash .\apu-wardrobe-offline.zip -Algorithm SHA256` 并对比摘要。
 
-解压后打开 `apu-wardrobe.html`。生成离线包时请一起附上 `LICENSE`、`ASSETS.md`、`THIRD_PARTY_NOTICES.md` 和 `licenses/`。运行本身只需要 HTML。
+解压后打开 `index.html`，确认菜单中的三个入口分别指向 `beat-show.html`、`apu-wardrobe.html`、`cloud-post.html`。生成离线包时请一起附上 `LICENSE`、`ASSETS.md`、`THIRD_PARTY_NOTICES.md` 和 `licenses/`。每款游戏运行时只需要对应的 HTML。
 
 [返回首页](../README.md) · [开发示例](development.md) · [渲染架构](architecture.md)

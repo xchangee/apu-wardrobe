@@ -43,7 +43,7 @@ npm run preview
 
 第一次打包时，新的推荐先借用首件单品的图片。[拍摄脚本](../scripts/thumbnail.mjs) 会启动本地 Chrome、打开 `#look/picnic`，核对四件单品，截取 WebGL 透明画布并写入 `src/wardrobe/look-art/picnic.webp`。第二次打包就能看到整套预览。
 
-打开终端打印的地址，在最后加上 `#look/picnic`。确认推荐卡片已选中，「搭配清单」显示 4。试一下挥手和转圈，检查篮子与裙摆的关系。已有缩略图需要重拍时运行 `npm run thumbnail -- picnic --replace`。这条命令会覆盖对应预览。
+打开终端打印的 **Apu Wardrobe** 根地址，在最后加上 `#look/picnic`。确认推荐卡片已选中，「搭配清单」显示 4。试一下挥手和转圈，检查篮子与裙摆的关系。已有缩略图需要重拍时运行 `npm run thumbnail -- picnic --replace`。这条命令会覆盖对应预览。
 
 ## 4. 继续改一件衣服
 

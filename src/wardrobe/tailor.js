@@ -22,9 +22,10 @@ const profiles={
 };
 const swatches=new Map(),textures=new Map(),materials=new Map();
 export const getSwatch=id=>swatches.get(id);
-export async function prepareCloth(){
-  const art=document.getElementById("closet-art").content;
-  await Promise.all(Array.from(art.querySelectorAll("[data-fabric]"),async src=>{
+// The concert can stream only the maps needed for the next costume.
+export async function prepareCloth(files){
+  const sources=files ?? document.getElementById("closet-art").content.querySelectorAll("[data-fabric]");
+  await Promise.all(Array.from(sources,async src=>{
     const img=new Image();
     img.src=src.src;
     await img.decode();

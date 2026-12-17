@@ -24,7 +24,8 @@ export async function serve(port = 0, prefix = '/') {
     try {
       const url = new URL(req.url, 'http://127.0.0.1');
       if (!url.pathname.startsWith(prefix)) return fail(404);
-      const name = decodeURIComponent(url.pathname.slice(prefix.length)) || 'index.html';
+      const rel = decodeURIComponent(url.pathname.slice(prefix.length));
+      const name = rel + (!rel || rel.endsWith('/') ? 'index.html' : '');
       const file = fs.realpathSync(path.resolve(dist, name));
       const type = types[path.extname(file)];
       if (!type || !file.startsWith(dist) || !fs.statSync(file).isFile()) return fail(404);
@@ -32,7 +33,7 @@ export async function serve(port = 0, prefix = '/') {
         'Content-Type': type,
         'Content-Length': fs.statSync(file).size,
         'X-Content-Type-Options': 'nosniff',
-        'Cache-Control': name === 'index.html' ? 'no-store' : 'public, max-age=31536000, immutable'
+        'Cache-Control': !/-[a-f0-9]{16}\.[a-z]+$/.test(name) ? 'no-store' : 'public, max-age=31536000, immutable'
       });
       if (req.method === 'HEAD') return res.end();
       fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
@@ -52,5 +53,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     if (error.code !== 'EADDRINUSE' || process.env.PORT) throw error;
     return serve();
   });
+  console.log('Playground    ' + url + 'games/');
   console.log('Apu Wardrobe  ' + url);
 }
