@@ -1,0 +1,35 @@
+#closet .city-search{
+  display:flex;align-items:center;gap:8px;min-width:0;flex:1;background:#f8f3ee;color:var(--quiet);
+  border-radius:14px;padding:0 12px;height:100%;margin-right:10px;font-size:14px
+}
+#closet .city-search:focus-within{background:#ffeadb;color:#9b4a18}
+#closet .city-search svg{font-size:19px}
+#closet .city-search input{
+  appearance:none;min-width:0;flex:1;height:100%;padding:0;border:0;outline:none;box-shadow:none;
+  font:inherit;color:var(--cocoa);background:transparent;user-select:text
+}
+#closet .city-search input::placeholder{color:#806655}
+#closet .city-search output{white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums}
+#closet .city-piece .piece-city{font-weight:660}
+#closet .city-piece .piece-name{display:flex;flex-direction:column;align-items:center;gap:1px;max-width:100%;min-width:0}
+#closet .city-piece .piece-name span{max-width:100%;overflow:hidden;text-overflow:ellipsis;display:block}
+#closet .city-piece .piece-name span+span{font-size:11px;color:var(--quiet);font-weight:450}
+#closet .city-piece .piece-picture img{width:99%;height:100%}
+#closet .city-empty{grid-column:1/-1;place-self:center;color:var(--quiet);font-size:13px;text-align:center}
+#closet .look-choice>span:nth-child(3){text-overflow:ellipsis;overflow:hidden}
+#closet .city-piece{content-visibility:auto;contain-intrinsic-size:auto 105px}
+#closet-items.city-grid{--row-min:105px}
+@media(orientation:portrait),(max-width:749px){
+  #closet .city-search{font-size:16px}
+  #closet .city-search input::placeholder{font-size:13px}
+  #closet .city-piece{gap:2px;padding:4px 3px 6px;font-size:12px}
+  #closet .city-piece .piece-name{line-height:1.14}
+  #closet-items.city-grid{--row-min:88px}
+  #closet-tabs{grid-auto-rows:minmax(35px,1fr)}
+}
+
+#closet .city-kind{
+  position:absolute;top:5px;left:5px;padding:2px 4px;border-radius:6px;
+  font-size:10px;font-weight:550;line-height:1.12;color:#854420;background:#fff8edf0;z-index:1
+}
+@media(max-width:480px){#closet .city-kind{font-size:9px;left:2px;top:2px}}

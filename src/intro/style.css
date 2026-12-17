@@ -1,0 +1,63 @@
+/* Render the first view behind the modal at its normal dimensions. */
+#lamb-progress{
+  position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;
+  padding:0;margin:0;border:0;outline:none;color:var(--ink);text-align:center;
+  background:radial-gradient(ellipse at 50% 45%,#fffdfa 0%,#fcf5f2 46%,var(--shell) 100%);
+}
+#lamb-progress[open]{display:grid;place-items:center}
+#lamb-progress::backdrop{background:transparent}
+#lamb-progress .opening{width:min(72vw,clamp(264px,21vw,310px));padding-bottom:5vh}
+#lamb-progress .peek{position:relative;overflow:hidden;width:100%;aspect-ratio:2.06}
+#lamb-progress .toy{
+  position:absolute;left:15%;width:70%;top:0;aspect-ratio:448/352;transform-origin:50% 88%;
+}
+#lamb-progress img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lamb-progress .bud-layer{transform-origin:50% 19%}
+#lamb-progress .eyes-layer{transform-origin:51% 61.4%}
+#lamb-progress .thread{height:8px;overflow:hidden;border-radius:8px;background:#f1e2d7}
+#lamb-progress .thread i{
+  display:block;height:100%;border-radius:inherit;transform-origin:left;transform:scaleX(var(--loaded,0));
+  background:linear-gradient(90deg,#ffb459,#f47b26);
+}
+#lamb-progress .caption{
+  display:flex;align-items:baseline;justify-content:center;gap:10px;margin-top:19px;line-height:1.5;
+  font-weight:570;letter-spacing:.045em;font-size:clamp(14px,1.4vw,16px);
+}
+#lamb-percent{min-width:4.2ch;text-align:left;font-size:.96em;letter-spacing:0;font-variant-numeric:tabular-nums;color:#a64a13;font-weight:650}
+#lamb-percent:empty{display:none}
+#lamb-progress button{
+  min-height:44px;margin-top:16px;padding:0 21px;background:var(--peach);color:var(--caramel);
+  border:0;outline:none;border-radius:22px;cursor:pointer;font:inherit;font-size:15px;font-weight:600;
+}
+#lamb-progress button:is(:hover,:focus-visible){background:#ffd8ae;color:#723312}
+#lamb-progress button:focus-visible{text-decoration:underline;text-underline-offset:3px}
+#lamb-progress[data-failed] .thread i{display:none}
+@media(max-height:360px){
+  #lamb-progress .opening{padding-bottom:0;width:min(72vw,57vh)}
+  #lamb-progress .caption{margin-top:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #lamb-progress .toy{animation:lamb-peek 4.8s ease-in-out infinite}
+  #lamb-progress .bud-layer{animation:lamb-sway 2.4s ease-in-out infinite}
+  #lamb-progress .eyes-layer{animation:lamb-blink 4.8s ease-in-out infinite}
+  #lamb-progress .thread i{transition:transform .16s ease-out}
+  #lamb-progress .thread:not([aria-valuenow]) i{width:36%;animation:lamb-thread 1.5s ease-in-out infinite}
+  #lamb-progress[data-failed] *{animation:none}
+  @keyframes lamb-peek{
+    0%,100%{transform:translateY(2%) rotate(-3deg)}
+    24%{transform:translateY(-2%) rotate(1deg)}
+    52%{transform:translateY(3%) rotate(4deg)}
+    75%{transform:translateY(-1.5%) rotate(0)}
+  }
+  @keyframes lamb-sway{
+    0%,100%{transform:rotate(-8deg)}
+    46%{transform:rotate(10deg)}
+    65%{transform:rotate(-2deg)}
+    79%{transform:rotate(3deg)}
+  }
+  @keyframes lamb-blink{
+    0%,19%,23%,71%,75%,100%{transform:scaleY(1)}
+    21%,73%{transform:scaleY(.14)}
+  }
+  @keyframes lamb-thread{from{transform:translateX(-100%)}to{transform:translateX(280%)}}
+}

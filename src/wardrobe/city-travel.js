@@ -1,0 +1,34 @@
+import {route406} from './route406.js';
+import {route421} from './route421.js';
+import {route436} from './route436.js';
+import {route451} from './route451.js';
+import {route466} from './route466.js';
+import {route481} from './route481.js';
+import {route496} from './route496.js';
+import {route511} from './route511.js';
+import {route526} from './route526.js';
+import {route541} from './route541.js';
+import {route556} from './route556.js';
+import {atelier} from './city-atelier.js';
+import {route391} from './route391.js';
+import {route376} from './route376.js';
+import {route361} from './route361.js';
+export function travelWear(B,tuck){
+  const {n}=B.row;
+  const kit=atelier(B);
+  if(n<=375)return route361(kit,tuck);
+  if(n<=390)return route376(kit,tuck);
+  if(n<=405)return route391(kit,tuck);
+  if(n<=420)return route406(kit,tuck);
+  if(n<=435)return route421(kit,tuck);
+  if(n<=450)return route436(kit,tuck);
+  if(n<=465)return route451(kit,tuck);
+  if(n<=480)return route466(kit,tuck);
+  if(n<=495)return route481(kit,tuck);
+  if(n<=510)return route496(kit,tuck);
+  if(n<=525)return route511(kit,tuck);
+  if(n<=540)return route526(kit,tuck);
+  if(n<=555)return route541(kit,tuck);
+  if(n<=570)return route556(kit,tuck);
+  throw Error('No tailoring for '+n);
+}

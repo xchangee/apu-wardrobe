@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8eeec">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; img-src data: blob: {{origin}}; connect-src data: blob: {{origin}}; script-src {{scripts}}">
+<link rel="icon" href="{{icon}}">
+<title>卷毛小羊阿噗 · 3D 衣橱</title>
+<meta name="description" content="给小阿噗挑一身城市穿搭，选个表情、跳支舞，在摄影棚拍下今天的造型。">
+<!-- share -->
+<style>
+:root{color-scheme:light;--ink:#54372d;--shell:#f8eeec;--gutter:clamp(22px,3.7vw,66px);--top:max(clamp(18px,3.8vh,44px),env(safe-area-inset-top))}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{position:relative;height:100dvh;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 48% 42%,#fffdfb 0%,#fcf5f2 45%,var(--shell) 98%);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:absolute;inset:0;background:linear-gradient(122deg,#ffffff45,transparent 44%);pointer-events:none}
+header{position:absolute;z-index:2;top:var(--top);left:max(var(--gutter),env(safe-area-inset-left));pointer-events:none}
+h1{margin:0;display:flex;gap:13px;align-items:center;line-height:1.25;font-size:clamp(20px,1.85vw,29px);font-weight:680;letter-spacing:.018em;white-space:nowrap}
+.bud{position:relative;display:inline-block;width:1.48em;height:1em;transform:rotate(-9deg);flex:none}
+.bud::before,.bud::after{content:"";position:absolute;bottom:.045em;left:.67em;height:.99em;width:.68em;border-radius:65% 60% 64% 33%;transform:rotate(30deg);background:linear-gradient(145deg,#ffb05c 3%,#f78229 74%)}
+.bud::before{left:.10em;bottom:.02em;transform:scaleX(-1) rotate(35deg);height:.9em;background:linear-gradient(154deg,#ffb361,#f17b25 74%)}
+main,canvas,#cover{position:absolute;inset:0}
+#stage{--fit-height:.474}
+canvas{display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+/* The lamb fills 84% of the poster height. Match the camera before WebGL starts. */
+#cover{inset:50% auto auto 50%;transform:translate(-50%,-50%);height:min(calc(100% * var(--fit-height) / .84),117vw);width:auto;pointer-events:none;mask-image:radial-gradient(ellipse closest-side,#000 80%,transparent 100%)}
+@media(max-width:740px){
+ :root{--gutter:17px;--top:max(18px,env(safe-area-inset-top))}
+ h1{font-size:19px;gap:9px}
+}
+@media(max-width:520px) and (min-height:521px){h1{font-size:21px}}
+@media(max-height:520px){
+ :root{--gutter:12px;--top:max(10px,env(safe-area-inset-top))}
+ h1{font-size:16px;gap:8px}
+}
+/* wardrobe styles */
+/* stage styles */
+</style>
+</head>
+<body>
+<header><h1><span class="bud" aria-hidden="true"></span>卷毛小羊阿噗</h1></header>
+<main id="stage">
+  <canvas aria-label="卷毛小羊阿噗 3D 模型。拖动或按方向键旋转，滚轮、双指或加减键缩放，双击或按 Home 复位，空格暂停或继续动作。"></canvas>
+  <img id="cover" alt="卷毛小羊阿噗" draggable="false" decoding="async" src="{{photo:front}}">
+</main>
+<button type="button" id="identity" hidden>
+  <span id="identity-photo" class="portrait" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4.5"/><path d="M3.5 21a8.5 8.5 0 0 1 17 0Z"/></svg></span>
+  <span id="identity-label" aria-live="polite"></span>
+</button>
+<dialog id="signature-editor" aria-labelledby="signature-title">
+  <form>
+    <h2 id="signature-title">设置署名</h2>
+    <p>本地署名会显示在图片和视频左下角。<br>关闭页面后清除，不会上传。</p>
+    <div class="signature-fields">
+      <label class="portrait-picker">
+        <span id="signature-preview" class="portrait" aria-hidden="true"></span>
+        选择头像
+        <input id="signature-file" type="file" accept="image/jpeg,image/png,image/webp">
+      </label>
+      <input id="signature-name" aria-label="姓名" placeholder="姓名（选填）" autocomplete="off" maxlength="24" autofocus>
+    </div>
+    <p role="alert" id="signature-error"></p>
+    <footer>
+      <button type="button" id="signature-clear">清除署名</button>
+      <button type="button" id="signature-cancel">取消</button>
+      <button type="submit" id="signature-save">完成</button>
+    </footer>
+  </form>
+</dialog>
+<div id="export-tools" hidden>
+  <button id="studio-open" aria-label="摄影棚" aria-expanded="false" aria-controls="photo-studio"><span>摄影棚</span></button>
+  <button id="export-open" aria-label="导出" aria-controls="export-menu" aria-expanded="false">导出</button>
+  <div id="export-menu" role="group" aria-label="导出搭配" hidden>
+    <button id="export-image"><span>导出图片<small>当前视角 · PNG</small></span></button>
+    <button id="export-card"><span>搭配收藏卡<small>全身造型 · 3:4 · PNG</small></span></button>
+    <button id="export-motion" hidden><span>导出动作<small></small></span></button>
+    <button id="export-video"><span>导出视频<small>旋转一圈 · 6 秒</small></span></button>
+    <button id="export-rig" hidden><span>导出角色<small>GLB · 穿搭与动作</small><small>保留默认微笑</small></span></button>
+  </div>
+  <div id="export-job" hidden>
+    <div><span id="export-label"></span><button id="export-cancel">取消</button></div>
+    <progress aria-label="导出进度" max="1" value="0"></progress>
+  </div>
+  <div id="export-notice" role="status" hidden></div>
+</div>
+<section id="photo-studio" aria-label="摄影棚" hidden>
+  <div id="photo-space" aria-hidden="true"></div>
+  <button id="studio-back" aria-label="返回衣橱"><span>返回</span>衣橱</button>
+  <div id="studio-look"></div>
+  <div id="studio-lens" role="group" aria-label="取景工具">
+    <button id="studio-play"></button>
+    <button id="studio-grid" aria-label="构图网格" title="构图网格，仅预览" aria-pressed="false"></button>
+    <div id="studio-zoom">
+      <button id="studio-minus" aria-label="缩小" title="缩小"></button>
+      <span id="studio-scale" aria-label="缩放比例">100%</span>
+      <button id="studio-plus" aria-label="放大" title="放大"></button>
+    </div>
+    <button id="studio-reset" aria-label="复位" title="恢复正面视角和初始大小"></button>
+  </div>
+  <div id="studio-controls">
+    <h2 id="studio-heading"><span class="bud" aria-hidden="true"></span>阿噗摄影棚</h2>
+    <div id="studio-settings">
+      <div id="studio-sets" role="group" aria-label="摄影场景">
+        <h3>场景<span id="studio-city"></span></h3>
+        <button id="studio-none" type="button" data-scene="none" aria-pressed="true" title="恢复衣橱的初始背景和光影">暂不选择</button>
+        <div id="studio-scenes"></div>
+      </div>
+      <div id="studio-lightbox">
+        <h3>灯光</h3>
+        <button id="studio-light" aria-expanded="false" aria-controls="studio-lights" aria-label="切换灯光"></button>
+        <div id="studio-lights" role="group" aria-label="灯光">
+          <button data-light="soft"><i></i>柔光</button>
+          <button data-light="warm"><i></i>暖阳</button>
+          <button data-light="cool"><i></i>冷调</button>
+          <button id="studio-bokeh" type="button" aria-pressed="false" title="浅景深，保留阿噗和脚下的纹理"><span>背景</span>虚化<b aria-hidden="true"></b></button>
+        </div>
+      </div>
+      <div id="studio-aspect">
+        <h3>画幅<span id="studio-size"></span></h3>
+        <div id="studio-formats" role="group" aria-label="构图比例">
+          <button data-format="1:1"><i></i>1:1</button>
+          <button data-format="3:4"><i></i>3:4</button>
+          <button data-format="9:16"><i></i>9:16</button>
+        </div>
+      </div>
+    </div>
+    <button id="studio-shutter" title="将当前取景保存为 PNG 图片">拍照保存</button>
+  </div>
+</section>
+<dialog id="card-editor" aria-labelledby="card-heading">
+  <h2 id="card-heading">搭配收藏卡</h2>
+  <button id="card-close" aria-label="关闭收藏卡" autofocus></button>
+  <canvas id="card-preview" aria-label="收藏卡预览"></canvas>
+  <label>搭配名称<input id="card-name" maxlength="24" autocomplete="off"></label>
+  <div id="card-error" role="alert"></div>
+  <button id="card-save">保存收藏卡</button>
+</dialog>
+<aside id="closet" aria-labelledby="closet-title">
+  <div class="closet-heading">
+    <button id="closet-back" aria-label="返回衣橱" hidden></button>
+    <h2 id="closet-title">阿噗的衣橱</h2>
+    <button id="closet-close" aria-label="收起衣橱" title="收起衣橱"></button>
+  </div>
+  <div id="closet-tabs" role="tablist" aria-orientation="vertical" aria-label="衣橱分类"></div>
+  <div id="closet-items" role="tabpanel"></div>
+  <section id="motion-tools" hidden role="tabpanel" aria-labelledby="motion-open">
+    <div id="motion-menu" role="group" aria-label="选择动作"></div>
+    <div class="motion-playback">
+      <span aria-live="polite"><span id="motion-name">呼吸</span><span id="motion-duration"></span></span>
+      <button type="button" id="motion-toggle">
+        <svg class="pause-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="4" height="14" rx="1.5"/><rect x="12" y="3" width="4" height="14" rx="1.5"/></svg>
+        <svg class="play-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 4Q5 1 8 3L17 9Q19 10 17 11L8 17Q5 19 5 16Z"/></svg>
+        <span id="motion-state"></span>
+      </button>
+    </div>
+  </section>
+  <div id="closet-look" role="group" aria-label="已选单品" hidden></div>
+  <div class="closet-actions">
+    <button id="closet-review" aria-controls="closet-look">搭配清单 <span id="closet-count">0</span></button>
+    <button id="closet-clear" hidden>清空</button>
+    <button id="closet-shuffle">随机搭配</button>
+  </div>
+  <span id="closet-status" role="status" class="sr-only"></span>
+</aside>
+<button id="closet-open" aria-label="展开衣橱" aria-controls="closet" hidden>衣橱</button>
+<!-- studio assets -->
+<!-- wardrobe assets -->
+<!-- payload -->
+</body>
+</html>

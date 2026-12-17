@@ -1,0 +1,219 @@
+/* The side panel and its trigger sit outside the orbit controls. */
+:root {
+  --wardrobe-width:min(42vw,680px);
+  --wardrobe-right:max(var(--gutter),env(safe-area-inset-right));
+  --paper:#fffdfa;
+  --soft:#f9f3ed;
+  --peach:#ffebd8;
+  --tangerine:#f58331;
+  --caramel:#994316;
+  --quiet:#81685b;
+  --cocoa:#50352b;
+  --float:0 17px 54px rgba(129,68,32,.085),0 3px 12px rgba(129,68,32,.035);
+}
+body:not(.closet-closed) #stage{right:var(--wardrobe-width)}
+#closet,#closet-open{position:absolute;z-index:3;color:var(--cocoa);background:var(--paper)}
+#closet[hidden],#closet-open[hidden],#closet [hidden]{display:none}
+#closet {
+  --pad:clamp(18px,1.8vw,24px);
+  --space:clamp(13px,1.28vw,19px);
+  --tile-gap:10px;
+  --rail:clamp(72px,6.45vw,86px);
+  --action:44px;
+  --heading:38px;
+  inset:0 0 0 auto;
+  width:var(--wardrobe-width);
+  display:grid;
+  grid-template-rows:var(--heading) minmax(0,1fr) var(--action);
+  grid-template-columns:var(--rail) minmax(0,1fr);
+  gap:var(--space);
+  padding:var(--pad);
+  padding-right:max(var(--pad),env(safe-area-inset-right));
+  box-shadow:-10px 0 44px rgba(129,68,32,.045);
+  overscroll-behavior:contain;
+}
+#closet button,#closet-open{
+  font:inherit;
+  color:inherit;
+  padding:0;
+  border:0;
+  background-color:transparent;
+  appearance:none;
+  outline:none;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  white-space:nowrap;
+  touch-action:manipulation;
+  transition:background-color .17s,color .17s,transform .16s;
+}
+#closet svg,#closet-open svg{display:block;flex-shrink:0}
+#closet button:disabled{cursor:default;opacity:.5}
+#closet button:focus-visible,#closet-open:focus-visible{background-color:#ffdbb9;color:#703416;text-decoration:underline;text-underline-offset:.19em}
+#closet button:enabled:active,#closet-open:active{transform:scale(.965)}
+#closet .sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.closet-heading,.closet-actions,#closet-look{grid-column:1/-1}
+.closet-heading,.closet-actions,#closet h2{display:flex;align-items:center}
+#closet h2{margin:0;gap:9px;font-size:clamp(19px,1.62vw,23px);font-weight:690;letter-spacing:.025em}
+#closet h2 svg{color:var(--tangerine);font-size:1.32em}
+#closet #closet-close,#closet #closet-back,#closet .remove-piece{
+  flex-shrink:0;width:36px;height:36px;font-size:16px;border-radius:50%;color:var(--quiet);
+}
+#closet #closet-close{background-color:var(--soft);margin-left:auto}
+#closet #closet-back{margin:0 3px 0 -9px;font-size:18px}
+#closet-open{top:var(--top);right:var(--wardrobe-right);box-shadow:var(--float);height:44px;padding:0 17px;gap:7px;background-color:var(--paper);color:var(--cocoa);border-radius:22px;font-size:15px;font-weight:650}
+#closet-open svg{color:var(--tangerine);font-size:22px}
+#closet-tabs{display:grid;grid-auto-rows:minmax(32px,1fr);row-gap:2px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+#closet .closet-tab{gap:7px;color:var(--quiet);font-size:13px;line-height:1.2;border-radius:13px;font-weight:550}
+#closet .closet-tab svg{font-size:20px}
+#closet .closet-tab[aria-selected=true]{background:var(--peach);color:var(--caramel);font-weight:700}
+#closet .closet-tab[aria-selected=true] svg{color:#d66019}
+#closet-items,#closet-look{min-height:0;display:grid;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#e8d5c8 transparent}
+#closet-items{
+  --rows:3;
+  --row-min:80px;
+  --row-max:106px;
+  display:grid;
+  align-content:start;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:var(--tile-gap);
+  /* Reserve the same space for a piece even in a short category. */
+  grid-auto-rows:clamp(var(--row-min),calc((100% + var(--tile-gap)) / var(--rows) - var(--tile-gap)),var(--row-max));
+}
+#closet .garment{
+  position:relative;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:9px 6px 10px;
+  gap:4px;
+  background-color:#f8f4f0;
+  border-radius:17px;
+  font-size:clamp(12px,1vw,13.5px);
+  line-height:1.32;
+  font-weight:540;
+  color:#695044;
+}
+#closet .garment[data-slot="head"]{background-color:#fbf1eb}
+#closet .garment[data-slot="body"]{background-color:#f5f3ed}
+#closet .garment[data-slot="hand"]{background-color:#fcf4e8}
+#closet .garment[data-slot="feet"]{background-color:#f9f0ee}
+#closet .garment[aria-pressed=true]{color:#853b13;background-color:#ffdfbc;font-weight:650}
+#closet .piece-picture{display:grid;place-items:center;width:100%;min-height:0;flex:1;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+#closet [data-photo]{display:block;object-fit:contain;width:100%;height:100%;min-height:0;max-width:100%;pointer-events:none;transition:transform .2s ease}
+/* The flared skirt and the sailor sleeve share a corner of their sprite cells. */
+#closet [data-photo="gingham"]{clip-path:polygon(0 0,90% 0,90% 53%,100% 70%,100% 100%,0 100%)}
+#closet [data-photo="sailor"]{clip-path:polygon(0 0,100% 0,100% 100%,11% 100%,11% 70%,0 50%)}
+#closet .piece-picture img{width:85%;height:92%}
+#closet .piece-picture svg{color:var(--quiet);font-size:32px}
+#closet .picked{
+  display:grid;place-items:center;position:absolute;right:6px;top:6px;width:18px;height:18px;
+  color:#fffaf5;background:#ca5817;font-size:12px;border-radius:50%;opacity:0;transform:scale(.7);
+  transition:transform .17s ease,opacity .17s ease;
+}
+#closet [aria-pressed=true] .picked{opacity:1;transform:scale(1)}
+#closet-look{grid-row:2;grid-template-rows:repeat(5,minmax(40px,1fr));gap:5px}
+#closet .look-row{display:flex;align-items:center;gap:4px;border-radius:14px;background-color:#faf5ef;padding-right:5px}
+#closet .look-choice{justify-content:flex-start;min-width:0;flex:1;height:100%;border-radius:14px;gap:11px;padding:4px 10px 4px 8px;font-size:12px;color:var(--quiet)}
+#closet .look-choice>span:nth-child(3){color:var(--cocoa);font-size:14px;font-weight:600;margin-left:auto}
+#closet .look-choice>svg{font-size:14px}
+#closet .mini-piece{display:grid;place-items:center;width:43px;height:40px;font-size:23px;flex-shrink:0;grid-template-rows:minmax(0,1fr)}
+#closet .remove-piece{font-size:13px;width:31px;height:31px}
+.closet-actions{grid-row:3;justify-content:space-between;gap:10px}
+#closet .closet-actions button{height:100%;border-radius:15px;font-size:14px;font-weight:620;gap:6px;padding:0 8px}
+#closet .closet-actions svg{font-size:17px}
+#closet #closet-count{display:grid;place-items:center;font-size:12px;font-weight:660;color:var(--quiet);background:var(--soft);min-width:21px;height:21px;border-radius:12px;font-variant-numeric:tabular-nums}
+#closet #closet-review svg{font-size:13px;color:var(--quiet)}
+#closet #closet-shuffle{background-color:var(--peach);color:var(--caramel);padding:0 18px;gap:8px;min-width:46%}
+#closet #closet-shuffle svg{font-size:20px}
+@media(hover:hover){
+  #closet .garment:hover [data-photo]{transform:translateY(-2px) scale(1.055)}
+  #closet .garment:not([aria-pressed=true]):hover{background-color:#f6eae0}
+  #closet .closet-tab:not([aria-selected=true]):hover,#closet .closet-actions button:enabled:hover,
+  #closet #closet-back:hover,#closet .look-choice:hover,#closet .remove-piece:hover{background-color:var(--soft);color:var(--cocoa)}
+  #closet #closet-close:hover,#closet #closet-shuffle:hover,#closet-open:hover{background-color:#ffddbd}
+}
+@media(min-aspect-ratio:1/1) and (max-width:1000px) {
+  :root{--wardrobe-right:max(18px,env(safe-area-inset-right));--wardrobe-width:max(350px,44vw)}
+  #closet{--pad:15px;--rail:65px;--tile-gap:7px;--space:10px}
+  #closet .closet-tab{font-size:12px;gap:5px}
+}
+/* Keep the controls in place while browsing the full-height wardrobe. */
+@media(min-width:750px) and (min-height:551px) and (orientation:landscape){
+  #closet{
+    --pad:clamp(15px,1.7vw,26px);
+    --space:clamp(11px,1.2vw,18px);
+    --tile-gap:clamp(7px,.75vw,11px);
+    --rail:clamp(50px,4.7vw,60px);
+    --heading:36px;
+    --action:40px;
+    padding-top:max(14px,calc(var(--top) - 3px));
+    padding-bottom:max(var(--pad),env(safe-area-inset-bottom));
+  }
+  #closet h2{font-size:clamp(18px,1.5vw,21px)}
+  #closet-tabs{align-content:start;grid-auto-rows:clamp(50px,8dvh,62px);row-gap:5px}
+  #closet .closet-tab{flex-direction:column;gap:4px;font-size:12px}
+  #closet .closet-tab svg{font-size:20px}
+  #closet-items{
+    --rows:5;
+    --row-min:84px;
+    --row-max:clamp(108px,10vw,142px);
+    grid-template-columns:repeat(auto-fill,minmax(max(78px,22%),1fr));
+  }
+  #closet .garment{padding:6px 4px 8px;gap:3px;border-radius:14px;font-size:clamp(12px,.97vw,13px)}
+  #closet .piece-picture svg{font-size:26px}
+  #closet .picked{top:5px;right:5px;width:16px;height:16px;font-size:11px}
+  #closet-look{gap:var(--tile-gap);align-content:start;grid-template-rows:repeat(5,clamp(58px,10dvh,84px))}
+  #closet .look-row{padding:0 5px}
+  #closet .mini-piece{width:50px;height:48px}
+  #closet .look-choice{font-size:13px}
+  #closet .closet-actions button{border-radius:13px}
+  #closet #closet-shuffle{min-width:36%}
+}
+@media(max-height:550px) and (orientation:landscape){
+  #closet{--heading:32px;--action:36px;--rail:61px;--space:8px;--pad:13px;--tile-gap:7px;padding-bottom:max(var(--pad),env(safe-area-inset-bottom))}
+  #closet .closet-tab{gap:5px;font-size:12px}
+  #closet .closet-tab svg{font-size:18px}
+  #closet .garment{padding:5px;font-size:11px}
+  #closet h2{font-size:17px}
+}
+@media(max-aspect-ratio:1/1), (max-width:749px) and (min-height:490px){
+  :root{--dock:min(46dvh,446px);--inset:max(12px,env(safe-area-inset-bottom));--wardrobe-right:16px}
+  body:not(.closet-closed) #stage{top:clamp(48px,7dvh,72px);right:0;bottom:calc(var(--dock) + var(--inset) + 7px);--fit-height:.84}
+  #closet{
+    width:min(476px,calc(100% - 24px));
+    top:auto;bottom:var(--inset);left:50%;right:auto;transform:translateX(-50%);
+    height:var(--dock);--pad:clamp(12px,1.95dvh,20px);--heading:34px;--action:41px;--space:clamp(8px,1.3dvh,14px);--rail:clamp(62px,17vw,80px);--tile-gap:7px;
+    border-radius:25px;box-shadow:var(--float);
+  }
+  #closet #closet-close{height:32px;width:32px}
+  #closet .closet-tab{gap:5px;font-size:12px}
+  #closet .closet-tab svg{font-size:19px}
+  #closet .garment{padding:6px 5px 7px;font-size:12px;border-radius:14px}
+  #closet #closet-shuffle{min-width:43%;border-radius:14px}
+  #closet-open{top:auto;bottom:calc(var(--inset) + 12px)}
+}
+@media(max-height:760px) and (orientation:portrait){
+  :root{--dock:min(56dvh,max(315px,49dvh))}
+  #closet{--action:36px;--heading:31px;--pad:12px;--space:7px;--tile-gap:6px}
+  #closet .closet-tab{gap:4px;font-size:12px}
+  #closet .closet-tab svg{font-size:18px}
+  #closet-items{--rows:2;--row-min:76px}
+  #closet .garment{gap:2px;padding:4px 3px 6px;font-size:clamp(11px,3.3vw,12px)}
+}
+@media(max-width:650px) and (max-height:489px) and (orientation:landscape) {
+  :root{--wardrobe-right:9px;--wardrobe-width:min(318px,56vw)}
+  body:not(.closet-closed) #stage{--fit-height:.42}
+  #closet{--tile-gap:5px;--pad:9px;--space:6px;--rail:55px}
+  #closet .closet-tab{font-size:11px}
+  #closet .closet-actions button{font-size:12px;padding-inline:6px}
+}
+@media(max-height:900px) and (orientation:portrait), (max-height:480px) {
+  #closet-look{grid-template-rows:repeat(5,minmax(39px,1fr));gap:3px}
+  #closet .mini-piece{width:36px;height:31px;font-size:20px}
+  #closet .look-choice{gap:7px}
+  #closet .look-choice>span:nth-child(3){font-size:13px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #closet *,#closet-open{transition:none!important}
+}
